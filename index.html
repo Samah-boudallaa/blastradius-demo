@@ -3,89 +3,124 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BlastRadius+ · tableau de bord interactif</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#0f172a;--mut:#56657c;--bd:#e2e8f0;--k:#0ea5e9;--s:#8b5cf6;--c:#10b981;--t:#f59e0b;--pk:#db2777;--acc:#6d28d9;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#121a33;--tx:#e2e8f0;--mut:#a3b0c4;--bd:#2a3663;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1020;--card:#121a33;--tx:#e2e8f0;--mut:#a3b0c4;--bd:#2a3663;color-scheme:dark}
+:root{--bg:#f3f4fb;--card:#ffffffd9;--tx:#0f172a;--mut:#53617a;--bd:#d8ddee;--acc:#6d28d9;--acc2:#0891b2;--on:#fff;--ok:#059669;--bad:#dc2626;--info:#2563eb;--warn:#d97706;--k:#0ea5e9;--s:#8b5cf6;--c:#10b981;--t:#f59e0b;--edge:rgba(100,116,150,.22);--glow:rgba(109,40,217,.16);--f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+[data-theme=nuit]{--bg:#090e1e;--card:#111a35cc;--tx:#e8edf8;--mut:#9fb0c8;--bd:#28335f;--acc:#8b5cf6;--acc2:#38bdf8;--ok:#34d399;--bad:#f87171;--info:#60a5fa;--warn:#fbbf24;--edge:rgba(148,163,200,.2);--glow:rgba(139,92,246,.3);color-scheme:dark}
+[data-theme=aurore]{--bg:#061a1d;--card:#0c2a2fcc;--tx:#e4faf6;--mut:#9ccbc6;--bd:#1d4b50;--acc:#2dd4bf;--acc2:#a78bfa;--on:#04282a;--ok:#4ade80;--bad:#fb7185;--info:#67e8f9;--warn:#fcd34d;--edge:rgba(150,220,215,.2);--glow:rgba(45,212,191,.28);color-scheme:dark}
+[data-theme=terminal]{--bg:#040704;--card:#0a130acc;--tx:#c9f8c9;--mut:#7fb87f;--bd:#1c3b1c;--acc:#39ff88;--acc2:#b6ff5c;--on:#031203;--ok:#39ff88;--bad:#ff5f56;--info:#4fd1ff;--warn:#ffd24a;--edge:rgba(120,220,120,.18);--glow:rgba(57,255,136,.2);--f:ui-monospace,"Cascadia Code",Consolas,monospace;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,24px)}
-header,nav,main{max-width:1000px;margin:auto;padding-left:16px;padding-right:16px}
-header{padding-top:20px}h1{margin:0;font-size:26px}h1 b{color:var(--s)}header p{margin:4px 0 8px;color:var(--mut)}
-nav{display:flex;gap:6px;overflow-x:auto;padding-top:3px;padding-bottom:10px}
+body{margin:0;color:var(--tx);font:15px/1.55 var(--f);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,24px);background:radial-gradient(900px 480px at 88% -8%,var(--glow),transparent 62%),radial-gradient(700px 420px at -8% 12%,color-mix(in srgb,var(--acc2) 16%,transparent),transparent 60%),var(--bg);background-attachment:fixed;transition:background .4s,color .3s}
+.wrap{max-width:1040px;margin:auto;padding:0 16px 30px}
+.hero{position:relative;overflow:hidden;margin-top:16px;padding:26px 24px 20px;border:1px solid var(--bd);border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 20%,var(--card)),var(--card) 65%)}
+.rings i{position:absolute;right:-50px;bottom:-90px;width:260px;height:260px;border:2px solid var(--bad);border-radius:50%;opacity:0;animation:ring 4s ease-out infinite}
+.rings i:nth-child(2){animation-delay:1.3s}.rings i:nth-child(3){animation-delay:2.6s}
+.rings::after{content:"";position:absolute;right:67px;bottom:27px;width:26px;height:26px;border-radius:50%;background:var(--bad);box-shadow:0 0 30px var(--bad);animation:pulse 2s infinite}
+.hero>*{position:relative}.hero .rings{position:absolute;inset:0}
+.eyebrow{margin:0;max-width:calc(100% - 140px);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+h1{margin:4px 0;font-size:clamp(34px,7vw,54px);line-height:1.05;letter-spacing:-.02em}
+h1 b,.kpis strong{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0 0 4px;font-size:clamp(16px,2.6vw,20px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px;max-width:620px}
+.themes{position:absolute!important;top:16px;right:16px;display:flex;gap:8px;z-index:2}
+.themes button{width:24px;height:24px;border-radius:50%;border:1px solid var(--bd);cursor:pointer;padding:0;transition:transform .2s}
+.themes button:hover{transform:scale(1.18)}.themes button[aria-checked=true]{outline:2px solid var(--tx);outline-offset:2px}
+.themes [data-th=nuit]{background:linear-gradient(135deg,#090e1e 40%,#8b5cf6)}.themes [data-th=jour]{background:linear-gradient(135deg,#fff 40%,#6d28d9)}
+.themes [data-th=aurore]{background:linear-gradient(135deg,#061a1d 40%,#2dd4bf)}.themes [data-th=terminal]{background:linear-gradient(135deg,#040704 40%,#39ff88)}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:10px 2px;margin-top:6px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 76%,transparent)}
 button,select,input{font:inherit;color:var(--tx)}
-nav button,.chip{border:1px solid var(--bd);background:var(--card);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
-nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
-.chip{padding:4px 12px;font-size:13px}.chip[aria-pressed=true]{outline:2px solid var(--s)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--t)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}
+nav button,.chip{border:1px solid transparent;background:transparent;color:var(--mut);padding:8px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;transition:.2s}
+nav button:hover,.chip:hover{color:var(--tx);border-color:var(--bd)}
+nav button[aria-selected=true],.chip[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:600}
+.chip{border-color:var(--bd);padding:4px 12px;font-size:13px;border-radius:999px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.panel{animation:in .4s ease}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px;min-width:0;backdrop-filter:blur(8px);box-shadow:0 8px 26px -18px #000}
 .card h2{font-size:17px;margin:0 0 8px}.mut{color:var(--mut);font-size:13px}
+.warn{border-left:5px solid var(--warn)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
-.kpis .card{margin:0}.kpis strong{display:block;font-size:25px;font-variant-numeric:tabular-nums}
-.warn{border-left:5px solid var(--t)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpis .card{margin:0;transition:transform .2s}.kpis .card:hover{transform:translateY(-3px)}
+.kpis strong{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tag{--c:var(--mut);display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c);border-radius:999px;padding:1px 11px;font-size:12.5px}
+.tag.ok{--c:var(--ok)}.tag.wip{--c:var(--warn)}.tag.todo{--c:var(--info)}
+.stack{display:flex;gap:3px;height:14px;margin:6px 0 10px}.stack i{border-radius:7px;min-width:8px}
 .sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--bd);vertical-align:top}
-.tag{display:inline-block;border:1px solid var(--bd);border-radius:10px;padding:0 9px;font-size:12px}
-.ok{border-color:var(--c);background:#10b98122}.wip{border-color:var(--t);background:#f59e0b22}
-.b{display:grid;grid-template-columns:120px 1fr 100px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
-.b div{background:var(--bd);border-radius:7px;height:14px;position:relative}.b i{display:block;height:14px;border-radius:7px;background:var(--s)}
-.b em{position:absolute;top:6px;height:2px;background:var(--tx)}
-.g{min-width:760px}.row{display:grid;grid-template-columns:220px 1fr;align-items:center;border-top:1px solid var(--bd)}
-.lb{font-size:13px;padding:6px 8px 6px 0}.tr{position:relative;height:34px}
+th,td{text-align:left;padding:8px;border-top:1px solid var(--bd);vertical-align:top}tbody tr:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.b{display:grid;grid-template-columns:130px 1fr 110px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.b div{background:color-mix(in srgb,var(--bd) 70%,transparent);border-radius:7px;height:14px;position:relative}.b i{display:block;height:14px;border-radius:7px;background:var(--s)}
+#sev .b i{animation:grow .9s cubic-bezier(.2,.8,.2,1)}.b em{position:absolute;top:6px;height:2px;background:var(--tx)}
+.g{position:relative;min-width:760px;padding-bottom:24px}.row{display:grid;grid-template-columns:220px 1fr;align-items:center;border-top:1px solid var(--bd)}
+.lb{font-size:13px;padding:6px 8px 6px 0}.tr{position:relative;height:36px}
 .tr.h{height:42px;display:flex}.tr.h div{flex:1;text-align:center;font-size:12px;color:var(--mut);line-height:1.4}.tr.h b{display:block;color:var(--tx)}
-.bar{position:absolute;top:5px;height:24px;border:0;border-radius:6px;color:#0b1020;font:600 12px system-ui;text-align:left;padding:0 8px;cursor:pointer;white-space:nowrap;overflow:hidden}
-.flow{display:flex;gap:8px;overflow-x:auto;padding:3px}
-.box{flex:1;min-width:130px;border:2px solid var(--bd);background:var(--card);border-radius:12px;padding:12px;cursor:pointer;text-align:left}
-.box[aria-pressed=true]{background:var(--bd)}.box b{display:block}.box span{font-size:12px;color:var(--mut)}
+.bar{position:absolute;top:5px;height:26px;border:0;border-radius:8px;color:#0b1020;font:600 12px var(--f);text-align:left;padding:0 10px;cursor:pointer;white-space:nowrap;overflow:hidden;background:linear-gradient(90deg,var(--x),color-mix(in srgb,var(--x) 65%,#fff));box-shadow:0 4px 12px -6px var(--x);transition:transform .15s}
+.bar:hover{transform:scaleY(1.12)}
+.now{position:absolute;top:0;bottom:12px;width:2px;background:var(--bad);left:calc(220px + (100% - 220px)*.054);pointer-events:none}
+.now::after{content:"Aujourd’hui";position:absolute;bottom:-16px;left:-30px;font-size:11px;color:var(--bad);white-space:nowrap}
+.flow{display:flex;gap:6px;overflow-x:auto;padding:6px 3px}.arr{align-self:center;flex:none;width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);background-size:200% 100%;animation:flow 1.6s linear infinite}
+.box{position:relative;flex:1;min-width:140px;border:2px solid var(--x);background:var(--card);border-radius:14px;padding:12px;cursor:pointer;text-align:left;transition:transform .2s}
+.box:hover{transform:translateY(-3px)}.box[aria-pressed=true]{background:color-mix(in srgb,var(--x) 16%,var(--card))}
+.box b{display:block}.box span{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}.box .tag{font-size:11px;padding:0 8px}
+.dot{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--mut)}
+.dot.ok{background:var(--ok)}.dot.wip{background:var(--warn);animation:pulse 1.6s infinite}.dot.todo{background:var(--info)}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
-.ctl label{display:block;font-size:13px;color:var(--mut)}.ctl select,.ctl input{width:100%}
-.ctl select{padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card)}
-.go{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
-canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:12px;display:block;margin:10px 0;cursor:crosshair}
+.ctl label{display:block;font-size:13px;color:var(--mut)}.ctl select,.ctl input{width:100%}.ctl input{accent-color:var(--acc)}
+.ctl select{padding:7px;border-radius:10px;border:1px solid var(--bd);background:var(--card)}
+.go{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);border:0;border-radius:12px;padding:10px 18px;cursor:pointer;font-weight:700;transition:transform .15s}.go:hover{transform:translateY(-2px)}
+.cw{position:relative}canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:14px;display:block;margin:10px 0;cursor:crosshair;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 9%,transparent),transparent 70%)}
+.tip{position:absolute;display:none;pointer-events:none;background:var(--bg);border:1px solid var(--bd);padding:5px 10px;border-radius:9px;font-size:12px;white-space:nowrap;z-index:3}
 svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font-size:12px}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;background:var(--col)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
-code{font-size:12px;overflow-wrap:anywhere}
-</style></head><body>
-<header><h1>BlastRadius<b>+</b></h1>
-<p>Quels paquets npm auditer en priorité avec un budget limité ? · État au 1<sup>er</sup> décembre 2026</p></header>
-<nav aria-label="Sections">
-<button data-t="avancement">Avancement</button><button data-t="roadmap">Roadmap</button><button data-t="archi">Architecture</button><button data-t="simu">Simulation</button><button data-t="correctif">Correctif</button><button data-t="equipe">Équipe &amp; Git</button></nav>
+code{font-size:12px;overflow-wrap:anywhere}footer{text-align:center;color:var(--mut);font-size:12px;padding:12px}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}@keyframes grow{from{width:0}}
+@keyframes ring{0%{transform:scale(.2);opacity:.7}100%{transform:scale(1);opacity:0}}
+@keyframes pulse{50%{opacity:.4}}@keyframes flow{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<header class="hero">
+<div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="themes" role="radiogroup" aria-label="Thème de couleurs"><button role="radio" data-th="nuit" aria-label="Thème Nuit"></button><button role="radio" data-th="jour" aria-label="Thème Jour"></button><button role="radio" data-th="aurore" aria-label="Thème Aurore"></button><button role="radio" data-th="terminal" aria-label="Thème Terminal"></button></div>
+<p class="eyebrow">Projet Big Data · EST d’El Kelâa des Sraghna</p>
+<h1>BlastRadius<b>+</b></h1>
+<p class="lead">Quels paquets npm auditer en priorité avec un budget limité ?</p>
+<div class="pills"><span class="tag ok">Échantillon préparé</span><span class="tag ok">Import Neo4j</span><span class="tag wip">Simulation (prototype)</span><span class="tag wip">API en cours</span><span class="tag todo">Machine Learning</span></div>
+</header>
+<nav role="tablist" aria-label="Sections">
+<button role="tab" data-t="avancement">Avancement</button><button role="tab" data-t="roadmap">Roadmap</button><button role="tab" data-t="archi">Architecture</button><button role="tab" data-t="simu">Simulation</button><button role="tab" data-t="correctif">Correctif</button><button role="tab" data-t="equipe">Équipe &amp; Git</button></nav>
 <main>
 
-<section class="panel" id="avancement">
+<section class="panel" id="avancement" role="tabpanel">
 <div class="kpis">
-<div class="card"><strong>68 270</strong><span class="mut">paquets · nœuds Neo4j</span></div>
-<div class="card"><strong>151 617</strong><span class="mut">dépendances · relations Neo4j</span></div>
-<div class="card"><strong>8 502</strong><span class="mut">lignes d’avis GHSA (Parquet)</span></div>
-<div class="card"><strong>6</strong><span class="mut">Pull Requests fusionnées (#3 fermée sans fusion)</span></div></div>
+<div class="card"><strong data-n="68270">68 270</strong><span class="mut">paquets · nœuds Neo4j</span></div>
+<div class="card"><strong data-n="151617">151 617</strong><span class="mut">dépendances · relations Neo4j</span></div>
+<div class="card"><strong data-n="8502">8 502</strong><span class="mut">lignes d’avis GHSA (Parquet)</span></div>
+<div class="card"><strong data-n="6">6</strong><span class="mut">Pull Requests fusionnées (#3 fermée sans fusion)</span></div></div>
 <div class="card warn"><b>Échantillon de développement.</b> Il n’est ni connexe ni représentatif du graphe npm : il ne permet pas de classer les paquets ni de comparer les stratégies.</div>
 <div class="card"><h2>Gravité des avis GHSA de l’échantillon</h2><div id="sev"></div><p class="mut">Total : 8 502 lignes paquet–avis. Les avis MAL ne sont pas inclus.</p></div>
-<div class="card"><h2>Exigences</h2><div class="sc"><table><thead><tr><th>Réf.</th><th>Contenu</th><th>État</th></tr></thead><tbody id="ef"></tbody></table></div></div>
+<div class="card"><h2>Exigences</h2><div class="stack" id="stk"></div><div class="leg" id="stl" style="margin-bottom:10px"></div><div class="sc"><table><thead><tr><th>Réf.</th><th>Contenu</th><th>État</th></tr></thead><tbody id="ef"></tbody></table></div></div>
 </section>
 
-<section class="panel" id="roadmap"><div class="card"><div class="chips" id="f"></div>
+<section class="panel" id="roadmap" role="tabpanel"><div class="card"><div class="chips" id="f"></div>
 <div class="sc"><div class="g" id="gantt"></div></div>
 <p class="mut">Cliquez sur une barre pour voir le détail. Jalons : J2 le 11 déc., J3 le 18 déc., J4 le 27 déc. J1 (données) est partiel.</p></div>
 <div class="card" id="rd" aria-live="polite"><span class="mut">Aucune tâche sélectionnée.</span></div></section>
 
-<section class="panel" id="archi"><div class="card"><div class="flow" id="flow"></div></div><div class="card" id="ad" aria-live="polite"></div></section>
+<section class="panel" id="archi" role="tabpanel"><div class="card"><div class="flow" id="flow"></div></div><div class="card" id="ad" aria-live="polite"></div></section>
 
-<section class="panel" id="simu">
+<section class="panel" id="simu" role="tabpanel">
 <div class="card warn"><b>Données synthétiques.</b> Graphe jouet de 1 000 paquets : ces résultats illustrent le modèle et ne disent rien sur npm.</div>
 <div class="card"><h2>Cascade de compromission</h2>
 <div class="ctl">
 <div><label for="st">Stratégie d’audit</label><select id="st"></select></div>
 <div><label>Budget d’audit : <b id="bv"></b></label><div class="chips" id="bu"></div></div>
 <div><label for="pp">Probabilité de propagation p : <b id="pv"></b></label><input id="pp" type="range" min="0.1" max="0.9" step="0.05" value="0.4"></div></div>
-<button class="go" id="run">▶ Lancer une propagation</button>
-<canvas id="cv" width="960" height="600" aria-label="Graphe synthétique : cliquer sur un paquet pour lancer une propagation depuis ce paquet"></canvas>
-<div class="leg"><span style="--col:#10b981">Audité</span><span style="--col:#ef4444">Compromis</span><span style="--col:#3b82f6">Sain</span><span style="--col:#f59e0b">Origine</span></div>
+<button class="go" id="run">Lancer une propagation</button>
+<div class="cw"><canvas id="cv" width="960" height="600" aria-label="Graphe synthétique : cliquer sur un paquet pour lancer une propagation depuis ce paquet"></canvas><div class="tip" id="tip"></div></div>
+<div class="leg"><span style="--col:var(--ok)">Audité</span><span style="--col:var(--bad)">Compromis</span><span style="--col:var(--info)">Sain</span><span style="--col:var(--warn)">Origine</span></div>
 <p class="mut" id="info" aria-live="polite">Lancez une propagation ou cliquez sur un paquet pour le choisir comme origine.</p></div>
 <div class="card"><h2>Protection moyenne à budget égal</h2><div class="mut">100 répétitions, mêmes origines et mêmes tirages d’arêtes pour toutes les stratégies. Trait noir ou clair : intervalle de confiance à 95 % (approximation).</div><div id="bars"></div><p class="mut" id="speed"></p></div>
 <div class="card"><h2>Protection selon le budget (H2)</h2><div class="leg" id="cl"></div><div class="sc"><svg id="curve" viewBox="0 0 700 300" role="img" aria-label="Courbes de protection selon le budget"></svg></div><div class="sc"><table id="ct"></table></div></div>
 </section>
 
-<section class="panel" id="correctif">
+<section class="panel" id="correctif" role="tabpanel">
 <div class="card warn"><b>Données synthétiques.</b> La forme des délais dépend du graphe jouet et du modèle choisi : elle ne permet ni de confirmer ni d’infirmer H3.</div>
 <div class="card"><h2>Diffusion d’un correctif</h2>
 <p class="mut">Le correctif part du paquet ayant le plus de dépendants directs. À chaque pas, un paquet dont une dépendance est corrigée adopte le correctif avec la probabilité q.</p>
@@ -93,33 +128,47 @@ code{font-size:12px;overflow-wrap:anywhere}
 <div class="kpis" id="pk"></div><svg id="hist" viewBox="0 0 700 240" role="img" aria-label="Distribution des délais d’adoption"></svg><p class="mut">Axe horizontal : délai en pas de temps. Axe vertical : nombre de paquets. Une simulation à graine fixe.</p></div>
 </section>
 
-<section class="panel" id="equipe"><div class="cols" id="team"></div>
+<section class="panel" id="equipe" role="tabpanel"><div class="cols" id="team"></div>
 <div class="card"><h2>Règles Git</h2><ul>
 <li><code>main</code> stable, <code>develop</code> pour l’intégration, <code>feature/&lt;nom&gt;</code> pour chaque tâche.</li>
 <li>Toute modification passe par une Pull Request relue par une autre personne.</li>
 <li>Ni données, ni mots de passe, ni fichier <code>.env</code> dans Git.</li>
 <li>Les fichiers communs (README, docker-compose) sont modifiés avec prudence et signalés à l’équipe.</li></ul></div></section>
-</main>
+</main><footer>BlastRadius+ · Big Data · Bachelor SD · données de développement</footer></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fr=n=>n.toLocaleString('fr-FR');
+let played=false;
+/* THÈMES */
+const TH=['nuit','jour','aurore','terminal'];
+function setTh(t,save){document.documentElement.dataset.theme=t;$$('.themes button').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===t));if(save)try{localStorage.setItem('br-theme',t)}catch(e){}}
+let saved;try{saved=localStorage.getItem('br-theme')}catch(e){}
+setTh(TH.includes(saved)?saved:matchMedia('(prefers-color-scheme:dark)').matches?'nuit':'jour');
+$$('.themes button').forEach(b=>b.onclick=()=>{setTh(b.dataset.th,1);upd()});
 /* ONGLETS */
 const TABS=$$('.panel').map(p=>p.id);
-function show(n){if(!TABS.includes(n))n=TABS[0];$$('.panel').forEach(p=>p.hidden=p.id!==n);$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===n))}
+function countUp(){const d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:900;$$('[data-n]').forEach(e=>{const n=+e.dataset.n,t0=performance.now();(function f(t){const k=d?1:Math.min(1,(t-t0)/d);e.textContent=fr(Math.round(n*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)})}
+function show(n){if(!TABS.includes(n))n=TABS[0];$$('.panel').forEach(p=>p.hidden=p.id!==n);$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===n));
+if(n==='avancement')countUp();if(n==='simu'&&!played){played=true;setTimeout(()=>$('#run').click(),700)}}
 $$('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t;show(b.dataset.t)});
+$('nav').onkeydown=e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=TABS.indexOf(location.hash.slice(1)),n=TABS[(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];location.hash=n;show(n);$(`nav [data-t=${n}]`).focus()};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
-const fr=n=>n.toLocaleString('fr-FR');
 /* AVANCEMENT */
-$('#sev').innerHTML=[['CRITICAL',1542],['HIGH',3410],['MODERATE',3010],['LOW',540]].map(([k,v])=>`<div class="b"><span>${k}</span><div><i style="width:${v/3410*100}%"></i></div><span>${fr(v)}</span></div>`).join('');
-$('#ef').innerHTML=[
+$('#sev').innerHTML=[['CRITICAL',1542,'--bad'],['HIGH',3410,'--warn'],['MODERATE',3010,'--info'],['LOW',540,'--ok']].map(([k,v,c])=>`<div class="b"><span>${k}</span><div><i style="width:${v/3410*100}%;background:var(${c})"></i></div><span>${fr(v)}</span></div>`).join('');
+const EF=[
 ['EF1','Ingestion et nettoyage','En cours : extraction complète et Scorecard restantes','wip'],
 ['EF2','Jointure, agrégation, fonction de fenêtre','Réalisée sur l’échantillon','ok'],
 ['EF3','Import Neo4j et requêtes de validation','Livré sur l’échantillon (PR #7)','ok'],
-['EF4','Score de risque','À venir',''],
+['EF4','Score de risque','À venir','todo'],
 ['EF5','Cascades et diffusion du correctif','En cours : prototype de cascade','wip'],
-['EF6','Machine Learning','À venir',''],
+['EF6','Machine Learning','À venir','todo'],
 ['EF7','API et tableau de bord','En cours','wip'],
-['EF8','Validation sur incidents historiques','À venir : dates et versions manquantes',''],
-['EF9','Maven ou PyPI','Non planifiée','']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="tag ${r[3]}">${r[2]}</span></td></tr>`).join('');
+['EF8','Validation sur incidents historiques','À venir : dates et versions manquantes','todo'],
+['EF9','Maven ou PyPI','Non planifiée','off']];
+$('#ef').innerHTML=EF.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="tag ${r[3]}">${r[2]}</span></td></tr>`).join('');
+const LB={ok:['Réalisées','--ok'],wip:['En cours','--warn'],todo:['À venir','--info'],off:['Non planifiée','--mut']},cnt=k=>EF.filter(r=>r[3]===k).length;
+$('#stk').innerHTML=Object.entries(LB).map(([k,v])=>`<i style="flex:${cnt(k)};background:var(${v[1]})" title="${v[0]}"></i>`).join('');
+$('#stl').innerHTML=Object.entries(LB).map(([k,v])=>`<span style="--col:var(${v[1]})">${v[0]} ${cnt(k)}</span>`).join('');
 /* ROADMAP : positions en semaines */
 const P={K:['Khadija','--k'],S:['Samah','--s'],C:['Chaymae','--c'],T:['Équipe','--t']};
 const WK=['30 nov–6 déc','7–13 déc','14–20 déc','21–27 déc'];
@@ -136,21 +185,21 @@ const T=[
 ['Comparaison, démo & vidéo','C',2,1,'À faire','Courbes avec IC à 95 %, démo de bout en bout, vidéo de secours.'],
 ['Rapport & soutenance','T',3,1,'À faire','Rapport de 4 à 6 pages, diapositives, test sur machine vierge.']];
 let flt='all';
-function gantt(){let h='<div class="row"><div></div><div class="tr h">'+WK.map((w,i)=>`<div><b>S${i+1}</b>${w}</div>`).join('')+'</div></div>';
-T.forEach((t,i)=>{if(flt!=='all'&&t[1]!==flt)return;const[n,c]=P[t[1]];h+=`<div class="row"><div class="lb">${t[0]}<br><span class="mut">${t[4]}</span></div><div class="tr"><button class="bar" data-i="${i}" aria-label="${t[0]}, ${n}" style="left:${t[2]*25}%;width:calc(${t[3]*25}% - 3px);background:var(${c})">${n}</button></div></div>`});
-$('#gantt').innerHTML=h;$$('.bar').forEach(b=>b.onclick=()=>{const t=T[b.dataset.i];$('#rd').innerHTML=`<h2>${t[0]}</h2><div class="mut">${P[t[1]][0]} · ${t[4]}</div><p>${t[5]}</p>`})}
+function gantt(){let h='<div class="now" aria-hidden="true"></div><div class="row"><div></div><div class="tr h">'+WK.map((w,i)=>`<div><b>S${i+1}</b>${w}</div>`).join('')+'</div></div>';
+T.forEach((t,i)=>{if(flt!=='all'&&t[1]!==flt)return;const[n,c]=P[t[1]];h+=`<div class="row"><div class="lb">${t[0]}<br><span class="mut">${t[4]}</span></div><div class="tr"><button class="bar" data-i="${i}" aria-label="${t[0]}, ${n}" style="--x:var(${c});left:${t[2]*25}%;width:calc(${t[3]*25}% - 3px)">${n}</button></div></div>`});
+$('#gantt').innerHTML=h;$('.now').style.left=`calc(220px + (100% - 220px)*${Math.min(1,Math.max(0,(Date.now()-Date.UTC(2026,10,30))/864e5/28))})`;$$('.bar').forEach(b=>b.onclick=()=>{const t=T[b.dataset.i];$('#rd').innerHTML=`<h2>${t[0]}</h2><div class="mut">${P[t[1]][0]} · ${t[4]}</div><p>${t[5]}</p>`})}
 $('#f').innerHTML=[['all','Tous'],...Object.entries(P).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===flt}">${l}</button>`).join('');
 $$('#f .chip').forEach(c=>c.onclick=()=>{flt=c.dataset.k;$$('#f .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));gantt()});gantt();
 /* ARCHITECTURE */
 const A=[
-['1 · Sources','deps.dev (BigQuery)','K','Échantillon actuel : dépendances npm et avis GHSA. Scorecard non collecté. Le remplacement d’OSV reste à valider avec l’encadrant.','ingestion/ · scripts/'],
-['2 · Préparation','Polars · PySpark · Parquet','K','Polars nettoie et convertit ; PySpark profile, joint, agrège et classe avec RANK().','src/blastradius/processing/'],
-['3 · Graphe','Neo4j · Cypher','S','A DEPENDS_ON B signifie que A dépend de B. Import réalisé sur l’échantillon ; métriques à faire.','src/blastradius/graph/'],
-['4 · Simulation','igraph · NetworkX','S','La compromission va d’une dépendance vers ses dépendants. Prototype sur graphe synthétique.','simulation/ · strategies/'],
-['5 · Machine Learning','MLlib ou scikit-learn','K','À venir, avec Samah. Le label doit être indépendant des variables explicatives.','à définir'],
-['6 · Restitution','FastAPI · Sigma.js','C','API et interface en cours.','api/ · frontend/']];
-$('#flow').innerHTML=A.map((a,i)=>`<button class="box" data-i="${i}" style="border-color:var(${P[a[2]][1]})"><b>${a[0]}</b><span>${a[1]}</span></button>`).join('');
-function sa(i){const a=A[i];$$('.box').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));$('#ad').innerHTML=`<h2>${a[0]}</h2><p>${a[3]}</p><p class="mut">Technos : ${a[1]} · Responsable : <b>${P[a[2]][0]}${i==4?' et Samah':''}</b> · Dossier : <code>${a[4]}</code></p>`}
+['1 · Sources','deps.dev (BigQuery)','K','Échantillon actuel : dépendances npm et avis GHSA. Scorecard non collecté. Le remplacement d’OSV reste à valider avec l’encadrant.','ingestion/ · scripts/','wip','Échantillon fait · extraction complète à faire'],
+['2 · Préparation','Polars · PySpark · Parquet','K','Polars nettoie et convertit ; PySpark profile, joint, agrège et classe avec RANK().','src/blastradius/processing/','ok','Fait sur l’échantillon'],
+['3 · Graphe','Neo4j · Cypher','S','A DEPENDS_ON B signifie que A dépend de B. Import réalisé sur l’échantillon ; métriques à faire.','src/blastradius/graph/','wip','Import fait · métriques à faire'],
+['4 · Simulation','igraph · NetworkX','S','La compromission va d’une dépendance vers ses dépendants. Prototype sur graphe synthétique.','simulation/ · strategies/','wip','Prototype synthétique'],
+['5 · Machine Learning','MLlib ou scikit-learn','K','À venir, avec Samah. Le label doit être indépendant des variables explicatives.','à définir','todo','À venir'],
+['6 · Restitution','FastAPI · Sigma.js','C','API et interface en cours.','api/ · frontend/','wip','En cours']];
+$('#flow').innerHTML=A.map((a,i)=>`<button class="box" data-i="${i}" style="--x:var(${P[a[2]][1]})"><i class="dot ${a[5]}"></i><b>${a[0]}</b><span>${a[1]}</span><em class="tag ${a[5]}">${a[6]}</em></button>`).join('<div class="arr" aria-hidden="true"></div>');
+function sa(i){const a=A[i];$$('.box').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));$('#ad').innerHTML=`<h2>${a[0]} <span class="tag ${a[5]}">${a[6]}</span></h2><p>${a[3]}</p><p class="mut">Technos : ${a[1]} · Responsable : <b>${P[a[2]][0]}${i==4?' et Samah':''}</b> · Dossier : <code>${a[4]}</code></p>`}
 $$('.box').forEach(b=>b.onclick=()=>sa(+b.dataset.i));sa(0);
 /* GRAPHE JOUET : dep[x] = paquets qui dépendent de x */
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -178,15 +227,17 @@ const res=y.map((v,i)=>v-R*base[i]),mr=mean(res),sd=Math.sqrt(res.reduce((a,v)=>
 return{v:1-R,lo:Math.max(0,1-R-h),hi:Math.min(1,1-R+h)}}
 const baseline=p=>ORIG.map((o,i)=>sim(new Set(),o,p,i).n);
 const reachT=(steps,n,f)=>{let c=0;for(let t=0;t<steps.length;t++){c+=steps[t].length;if(c>=f*n)return t}return 0};
-/* disposition */
+/* disposition et dessin (couleurs lues dans le thème actif) */
 const pos=Array.from({length:N},(_,i)=>{const a=r0()*6.283,d=12+275*Math.pow(i/N,.55);return[480+d*Math.cos(a)*1.6,300+d*Math.sin(a)]});
 const cv=$('#cv'),g=cv.getContext('2d'),rad=i=>2.5+Math.min(10,Math.sqrt(dep[i].length));
-function draw(inf,aud,o){g.clearRect(0,0,960,600);g.strokeStyle='rgba(128,140,170,.16)';g.lineWidth=1;g.beginPath();
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw(inf,aud,o){const C={ok:cssv('--ok'),bad:cssv('--bad'),info:cssv('--info'),warn:cssv('--warn'),edge:cssv('--edge')};
+g.clearRect(0,0,960,600);g.strokeStyle=C.edge;g.lineWidth=1;g.beginPath();
 dep.forEach((d,x)=>d.forEach(i=>{g.moveTo(...pos[x]);g.lineTo(...pos[i])}));g.stroke();
-const dot=i=>{g.beginPath();g.arc(...pos[i],rad(i),0,6.283);g.fillStyle=aud.has(i)?'#10b981':inf.has(i)?'#ef4444':'#3b82f6';g.fill()};
+const dot=i=>{g.beginPath();g.arc(...pos[i],rad(i),0,6.283);g.fillStyle=aud.has(i)?C.ok:inf.has(i)?C.bad:C.info;g.fill()};
 for(let i=0;i<N;i++)dot(i);aud.forEach(dot);
-if(o>=0){g.beginPath();g.arc(...pos[o],rad(o)+4,0,6.283);g.lineWidth=4;g.strokeStyle='#f59e0b';g.stroke()}}
-const st=$('#st'),pp=$('#pp');let timer,runNo=0;
+if(o>=0){g.beginPath();g.arc(...pos[o],rad(o)+4,0,6.283);g.lineWidth=4;g.strokeStyle=C.warn;g.stroke()}}
+const st=$('#st'),pp=$('#pp'),tip=$('#tip');let timer,runNo=0;
 st.innerHTML=Object.entries(NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('#bu').innerHTML=BUD.map(b=>`<button class="chip" data-b="${b}" aria-pressed="${b===budget}">${fr(b)} %</button>`).join('');
 const cur=()=>audit(st.value,K(budget),3);
@@ -212,7 +263,12 @@ $('#info').textContent=`${end?'Fin':'t = '+k} · compromis : ${fr(inf.size)} / $
 $$('#bu .chip').forEach(c=>c.onclick=()=>{budget=+c.dataset.b;$$('#bu .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));upd()});
 st.onchange=upd;pp.oninput=()=>{upd();curve()};
 $('#run').onclick=()=>play(V[Math.floor(Math.random()*V.length)]);
-cv.onclick=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*960/r.width,Y=(e.clientY-r.top)*600/r.height;let best=0,bd=1e9;pos.forEach((q,i)=>{const d=(q[0]-X)**2+(q[1]-Y)**2;if(d<bd){bd=d;best=i}});if(bd<400)play(best)};
+function near(e){const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*960/r.width,Y=(e.clientY-r.top)*600/r.height;let best=0,bd=1e9;pos.forEach((q,i)=>{const d=(q[0]-X)**2+(q[1]-Y)**2;if(d<bd){bd=d;best=i}});return bd<400?best:-1}
+cv.onclick=e=>{const i=near(e);if(i>=0)play(i)};
+cv.onmousemove=e=>{const i=near(e);if(i<0){tip.style.display='none';return}const r=$('.cw').getBoundingClientRect();
+tip.textContent=`Paquet n° ${i} · ${dep[i].length} dépendants directs · ${reach[i]} en aval${vul[i]?' · vulnérable (simulé)':''}`;
+tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+12,r.width-tip.offsetWidth-4)+'px';tip.style.top=(e.clientY-r.top+12)+'px'};
+cv.onmouseleave=()=>tip.style.display='none';
 upd();curve();
 /* CORRECTIF */
 function patch(q){const src=dep.reduce((m,d,i)=>d.length>dep[m].length?i:m,0),delay=new Array(N).fill(-1),r=rng(21);delay[src]=0;let frontier=new Set(dep[src]),t=0;
@@ -221,7 +277,7 @@ return delay.filter(d=>d>0).sort((a,b)=>a-b)}
 function drawPatch(){const q=+$('#qq').value,d=patch(q),at=f=>d[Math.ceil(f*d.length)-1];$('#qv').textContent=fr(q);
 $('#pk').innerHTML=[[fr(d.length),'paquets atteints sur '+fr(N-1)+' (hors source)'],[at(.5),'délai médian (pas)'],[at(.9),'90e percentile (pas)'],[d[d.length-1],'délai maximal (pas)']].map(([v,l])=>`<div class="card"><strong>${v}</strong><span class="mut">${l}</span></div>`).join('');
 const max=d[d.length-1],w=Math.max(1,Math.ceil(max/30)),bins=new Array(Math.ceil(max/w)).fill(0);d.forEach(v=>bins[Math.floor((v-1)/w)]++);const top=Math.max(...bins),bw=620/bins.length;
-$('#hist').innerHTML=`<text x="50" y="18" text-anchor="end">${top}</text><text x="50" y="204" text-anchor="end">0</text><line x1="60" x2="680" y1="200" y2="200" stroke="var(--bd)"/>`+bins.map((n,i)=>`<rect x="${60+i*bw+1}" y="${200-n/top*186}" width="${bw-2}" height="${n/top*186}" fill="var(--s)"><title>${i*w+1}${w>1?' à '+(i+1)*w:''} pas : ${n} paquets</title></rect>`+(i%Math.ceil(bins.length/10)===0?`<text x="${60+i*bw+bw/2}" y="220" text-anchor="middle">${i*w+1}</text>`:'')).join('')}
+$('#hist').innerHTML=`<text x="50" y="18" text-anchor="end">${top}</text><text x="50" y="204" text-anchor="end">0</text><line x1="60" x2="680" y1="200" y2="200" stroke="var(--bd)"/>`+bins.map((n,i)=>`<rect x="${60+i*bw+1}" y="${200-n/top*186}" width="${bw-2}" height="${n/top*186}" rx="3" fill="var(--s)"><title>${i*w+1}${w>1?' à '+(i+1)*w:''} pas : ${n} paquets</title></rect>`+(i%Math.ceil(bins.length/10)===0?`<text x="${60+i*bw+bw/2}" y="220" text-anchor="middle">${i*w+1}</text>`:'')).join('')}
 $('#qq').oninput=drawPatch;drawPatch();
 /* ÉQUIPE */
 $('#team').innerHTML=[
