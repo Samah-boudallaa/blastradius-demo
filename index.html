@@ -3,157 +3,229 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BlastRadius+ · tableau de bord interactif</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--k:#0ea5e9;--s:#8b5cf6;--c:#10b981;--t:#f59e0b;--pk:#db2777;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#121a33;--tx:#e2e8f0;--mut:#94a3b8;--bd:#25305a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1020;--card:#121a33;--tx:#e2e8f0;--mut:#94a3b8;--bd:#25305a;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#f6f7fb;--card:#fff;--tx:#0f172a;--mut:#56657c;--bd:#e2e8f0;--k:#0ea5e9;--s:#8b5cf6;--c:#10b981;--t:#f59e0b;--pk:#db2777;--acc:#6d28d9;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#121a33;--tx:#e2e8f0;--mut:#a3b0c4;--bd:#2a3663;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#121a33;--tx:#e2e8f0;--mut:#a3b0c4;--bd:#2a3663;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,24px)}
 header,nav,main{max-width:1000px;margin:auto;padding-left:16px;padding-right:16px}
 header{padding-top:20px}h1{margin:0;font-size:26px}h1 b{color:var(--s)}header p{margin:4px 0 8px;color:var(--mut)}
-nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
-button{font:inherit;color:var(--tx)}
+nav{display:flex;gap:6px;overflow-x:auto;padding-top:3px;padding-bottom:10px}
+button,select,input{font:inherit;color:var(--tx)}
 nav button,.chip{border:1px solid var(--bd);background:var(--card);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
-nav button[aria-selected=true]{background:var(--s);color:#fff;border-color:var(--s)}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .chip{padding:4px 12px;font-size:13px}.chip[aria-pressed=true]{outline:2px solid var(--s)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
-.card h3{margin:0 0 6px}.mut{color:var(--mut);font-size:13px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--t)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}
+.card h2{font-size:17px;margin:0 0 8px}.mut{color:var(--mut);font-size:13px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.sc{overflow-x:auto}.g{min-width:760px}
-.row{display:grid;grid-template-columns:210px 1fr;align-items:center;border-top:1px solid var(--bd)}
-.lb{font-size:13px;padding:6px 8px 6px 0}
-.tr{position:relative;height:34px;background:repeating-linear-gradient(to right,transparent 0,transparent calc(12.5% - 1px),var(--bd) calc(12.5% - 1px),var(--bd) 12.5%)}
-.tr.h{height:46px;display:flex;background:none}.tr.h div{flex:1;text-align:center;font-size:11px;color:var(--mut);line-height:1.3}
-.tr.h b{display:block;color:var(--tx);font-size:13px}.tr.h i{color:var(--pk);font-style:normal;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpis .card{margin:0}.kpis strong{display:block;font-size:25px;font-variant-numeric:tabular-nums}
+.warn{border-left:5px solid var(--t)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--bd);vertical-align:top}
+.tag{display:inline-block;border:1px solid var(--bd);border-radius:10px;padding:0 9px;font-size:12px}
+.ok{border-color:var(--c);background:#10b98122}.wip{border-color:var(--t);background:#f59e0b22}
+.b{display:grid;grid-template-columns:120px 1fr 100px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.b div{background:var(--bd);border-radius:7px;height:14px;position:relative}.b i{display:block;height:14px;border-radius:7px;background:var(--s)}
+.b em{position:absolute;top:6px;height:2px;background:var(--tx)}
+.g{min-width:760px}.row{display:grid;grid-template-columns:220px 1fr;align-items:center;border-top:1px solid var(--bd)}
+.lb{font-size:13px;padding:6px 8px 6px 0}.tr{position:relative;height:34px}
+.tr.h{height:42px;display:flex}.tr.h div{flex:1;text-align:center;font-size:12px;color:var(--mut);line-height:1.4}.tr.h b{display:block;color:var(--tx)}
 .bar{position:absolute;top:5px;height:24px;border:0;border-radius:6px;color:#0b1020;font:600 12px system-ui;text-align:left;padding:0 8px;cursor:pointer;white-space:nowrap;overflow:hidden}
-.bar:hover,.bar:focus-visible{outline:2px solid var(--tx)}
-.flow{display:flex;gap:8px;align-items:stretch;overflow-x:auto;padding-bottom:6px}
-.box{flex:1;min-width:140px;border:2px solid var(--bd);background:var(--card);border-radius:12px;padding:12px;cursor:pointer;text-align:left}
+.flow{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.box{flex:1;min-width:130px;border:2px solid var(--bd);background:var(--card);border-radius:12px;padding:12px;cursor:pointer;text-align:left}
 .box[aria-pressed=true]{background:var(--bd)}.box b{display:block}.box span{font-size:12px;color:var(--mut)}
-.arr{align-self:center;color:var(--mut)}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
 .ctl label{display:block;font-size:13px;color:var(--mut)}.ctl select,.ctl input{width:100%}
-.ctl select{padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
-.go{background:var(--s);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
-canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:12px;display:block;margin:10px 0}
-.b{display:grid;grid-template-columns:120px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
-.b div{background:var(--bd);border-radius:7px;height:14px}.b i{display:block;height:14px;border-radius:7px;background:var(--s)}
+.ctl select{padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card)}
+.go{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:12px;display:block;margin:10px 0;cursor:crosshair}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font-size:12px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;background:var(--col)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
-pre{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:12px;overflow-x:auto;margin:8px 0}
+code{font-size:12px;overflow-wrap:anywhere}
 </style></head><body>
-<header><h1>BlastRadius<b>+</b></h1><p>Tableau de bord interactif du projet · moins de paquets à auditer, plus de sécurité pour tous</p></header>
-<nav><button data-t="roadmap">Roadmap</button><button data-t="archi">Architecture</button><button data-t="simu">Simulation</button><button data-t="equipe">Équipe &amp; Git</button></nav>
+<header><h1>BlastRadius<b>+</b></h1>
+<p>Quels paquets npm auditer en priorité avec un budget limité ? · État au 1<sup>er</sup> décembre 2026</p></header>
+<nav aria-label="Sections">
+<button data-t="avancement">Avancement</button><button data-t="roadmap">Roadmap</button><button data-t="archi">Architecture</button><button data-t="simu">Simulation</button><button data-t="correctif">Correctif</button><button data-t="equipe">Équipe &amp; Git</button></nav>
 <main>
-<section class="panel" id="roadmap"><div class="card">
-<div class="chips" id="f"></div>
+
+<section class="panel" id="avancement">
+<div class="kpis">
+<div class="card"><strong>68 270</strong><span class="mut">paquets · nœuds Neo4j</span></div>
+<div class="card"><strong>151 617</strong><span class="mut">dépendances · relations Neo4j</span></div>
+<div class="card"><strong>8 502</strong><span class="mut">lignes d’avis GHSA (Parquet)</span></div>
+<div class="card"><strong>6</strong><span class="mut">Pull Requests fusionnées (#3 fermée sans fusion)</span></div></div>
+<div class="card warn"><b>Échantillon de développement.</b> Il n’est ni connexe ni représentatif du graphe npm : il ne permet pas de classer les paquets ni de comparer les stratégies.</div>
+<div class="card"><h2>Gravité des avis GHSA de l’échantillon</h2><div id="sev"></div><p class="mut">Total : 8 502 lignes paquet–avis. Les avis MAL ne sont pas inclus.</p></div>
+<div class="card"><h2>Exigences</h2><div class="sc"><table><thead><tr><th>Réf.</th><th>Contenu</th><th>État</th></tr></thead><tbody id="ef"></tbody></table></div></div>
+</section>
+
+<section class="panel" id="roadmap"><div class="card"><div class="chips" id="f"></div>
 <div class="sc"><div class="g" id="gantt"></div></div>
-<p class="mut">Cliquez sur une barre pour voir le détail. ◆ = jalon (J1 7 déc., J2 21 déc., J3 4 jan., J4 18 jan.). Dates à recaler avec la soutenance.</p></div>
-<div class="card" id="rd"><span class="mut">Aucune tâche sélectionnée.</span></div></section>
+<p class="mut">Cliquez sur une barre pour voir le détail. Jalons : J2 le 11 déc., J3 le 18 déc., J4 le 27 déc. J1 (données) est partiel.</p></div>
+<div class="card" id="rd" aria-live="polite"><span class="mut">Aucune tâche sélectionnée.</span></div></section>
 
-<section class="panel" id="archi"><div class="card"><div class="flow" id="flow"></div></div><div class="card" id="ad"></div></section>
+<section class="panel" id="archi"><div class="card"><div class="flow" id="flow"></div></div><div class="card" id="ad" aria-live="polite"></div></section>
 
-<section class="panel" id="simu"><div class="card">
-<h3>Simulateur de cascade (graphe jouet)</h3>
-<p class="mut">Graphe synthétique de 240 paquets. Un paquet compromis infecte chacun de ses dépendants avec la probabilité p. Un paquet audité est immunisé. Résultats illustratifs : ils dépendent du modèle, pas de données réelles.</p>
+<section class="panel" id="simu">
+<div class="card warn"><b>Données synthétiques.</b> Graphe jouet de 1 000 paquets : ces résultats illustrent le modèle et ne disent rien sur npm.</div>
+<div class="card"><h2>Cascade de compromission</h2>
 <div class="ctl">
-<div><label for="st">Stratégie d’audit</label><select id="st"><option value="ris">Risque pondéré</option><option value="cen">Centralité</option><option value="pop">Popularité</option><option value="rnd">Aléatoire</option></select></div>
-<div><label for="bu">Budget d’audit : <b id="bv"></b></label><input id="bu" type="range" min="0" max="15" step="0.5" value="5"></div>
+<div><label for="st">Stratégie d’audit</label><select id="st"></select></div>
+<div><label>Budget d’audit : <b id="bv"></b></label><div class="chips" id="bu"></div></div>
 <div><label for="pp">Probabilité de propagation p : <b id="pv"></b></label><input id="pp" type="range" min="0.1" max="0.9" step="0.05" value="0.4"></div></div>
 <button class="go" id="run">▶ Lancer une propagation</button>
-<canvas id="cv" width="640" height="440" aria-label="Graphe de dépendances"></canvas>
-<div class="mut" id="info">Vert : paquets audités par la stratégie choisie. Rouge : compromis. Bleu : sains.</div></div>
-<div class="card"><h3>Protection moyenne à budget égal</h3><div class="mut">120 simulations par stratégie, mêmes origines pour toutes.</div><div id="bars"></div></div></section>
+<canvas id="cv" width="960" height="600" aria-label="Graphe synthétique : cliquer sur un paquet pour lancer une propagation depuis ce paquet"></canvas>
+<div class="leg"><span style="--col:#10b981">Audité</span><span style="--col:#ef4444">Compromis</span><span style="--col:#3b82f6">Sain</span><span style="--col:#f59e0b">Origine</span></div>
+<p class="mut" id="info" aria-live="polite">Lancez une propagation ou cliquez sur un paquet pour le choisir comme origine.</p></div>
+<div class="card"><h2>Protection moyenne à budget égal</h2><div class="mut">100 répétitions, mêmes origines et mêmes tirages d’arêtes pour toutes les stratégies. Trait noir ou clair : intervalle de confiance à 95 % (approximation).</div><div id="bars"></div><p class="mut" id="speed"></p></div>
+<div class="card"><h2>Protection selon le budget (H2)</h2><div class="leg" id="cl"></div><div class="sc"><svg id="curve" viewBox="0 0 700 300" role="img" aria-label="Courbes de protection selon le budget"></svg></div><div class="sc"><table id="ct"></table></div></div>
+</section>
+
+<section class="panel" id="correctif">
+<div class="card warn"><b>Données synthétiques.</b> La forme des délais dépend du graphe jouet et du modèle choisi : elle ne permet ni de confirmer ni d’infirmer H3.</div>
+<div class="card"><h2>Diffusion d’un correctif</h2>
+<p class="mut">Le correctif part du paquet ayant le plus de dépendants directs. À chaque pas, un paquet dont une dépendance est corrigée adopte le correctif avec la probabilité q.</p>
+<div class="ctl"><div><label for="qq">Probabilité d’adoption q : <b id="qv"></b></label><input id="qq" type="range" min="0.05" max="0.9" step="0.05" value="0.3"></div></div>
+<div class="kpis" id="pk"></div><svg id="hist" viewBox="0 0 700 240" role="img" aria-label="Distribution des délais d’adoption"></svg><p class="mut">Axe horizontal : délai en pas de temps. Axe vertical : nombre de paquets. Une simulation à graine fixe.</p></div>
+</section>
 
 <section class="panel" id="equipe"><div class="cols" id="team"></div>
-<div class="card"><h3>Règles pour éviter les conflits Git</h3><ul>
-<li>Chacune ne modifie que <b>ses</b> dossiers. Les fichiers communs (README, docker-compose, requirements) passent par une petite PR.</li>
-<li>Samah commite d’abord le kit de départ et <code>src/blastradius/__init__.py</code> sur <code>develop</code>, puis les autres créent leurs branches.</li>
-<li>Git ne suit pas les dossiers vides : ajoutez un fichier <code>.gitkeep</code> ou un <code>__init__.py</code>.</li></ul></div></section>
+<div class="card"><h2>Règles Git</h2><ul>
+<li><code>main</code> stable, <code>develop</code> pour l’intégration, <code>feature/&lt;nom&gt;</code> pour chaque tâche.</li>
+<li>Toute modification passe par une Pull Request relue par une autre personne.</li>
+<li>Ni données, ni mots de passe, ni fichier <code>.env</code> dans Git.</li>
+<li>Les fichiers communs (README, docker-compose) sont modifiés avec prudence et signalés à l’équipe.</li></ul></div></section>
 </main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const TABS=['roadmap','archi','simu','equipe'];
-function show(n){if(!TABS.includes(n))n='roadmap';$$('.panel').forEach(p=>p.hidden=p.id!==n);$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===n))}
-$$('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+/* ONGLETS */
+const TABS=$$('.panel').map(p=>p.id);
+function show(n){if(!TABS.includes(n))n=TABS[0];$$('.panel').forEach(p=>p.hidden=p.id!==n);$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===n))}
+$$('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t;show(b.dataset.t)});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+const fr=n=>n.toLocaleString('fr-FR');
+/* AVANCEMENT */
+$('#sev').innerHTML=[['CRITICAL',1542],['HIGH',3410],['MODERATE',3010],['LOW',540]].map(([k,v])=>`<div class="b"><span>${k}</span><div><i style="width:${v/3410*100}%"></i></div><span>${fr(v)}</span></div>`).join('');
+$('#ef').innerHTML=[
+['EF1','Ingestion et nettoyage','En cours : extraction complète et Scorecard restantes','wip'],
+['EF2','Jointure, agrégation, fonction de fenêtre','Réalisée sur l’échantillon','ok'],
+['EF3','Import Neo4j et requêtes de validation','Livré sur l’échantillon (PR #7)','ok'],
+['EF4','Score de risque','À venir',''],
+['EF5','Cascades et diffusion du correctif','En cours : prototype de cascade','wip'],
+['EF6','Machine Learning','À venir',''],
+['EF7','API et tableau de bord','En cours','wip'],
+['EF8','Validation sur incidents historiques','À venir : dates et versions manquantes',''],
+['EF9','Maven ou PyPI','Non planifiée','']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="tag ${r[3]}">${r[2]}</span></td></tr>`).join('');
+/* ROADMAP : positions en semaines */
 const P={K:['Khadija','--k'],S:['Samah','--s'],C:['Chaymae','--c'],T:['Équipe','--t']};
-/* ROADMAP */
-const WK=['24–30 nov','1–7 déc','8–14 déc','15–21 déc','22–28 déc','29 déc–4 jan','5–11 jan','12–18 jan'];
-const T=[['Cadrage & validation encadrant','T',0,1,'Définitions (« protégé », « budget »), périmètre npm, formats d’échange, issues GitHub.'],
-['Collecte deps.dev · OSV · Scorecard','K',0,2,'BigQuery deps_dev_v1, dump OSV npm, API deps.dev ; échantillon = top paquets + voisins.'],
-['Nettoyage Polars → Parquet','K',1,2,'Doublons, arêtes orphelines, export Parquet : packages, edges, vulnerabilities, scores.'],
-['Neo4j : import & Cypher','S',1.5,1.5,'Import par lots, contrainte d’unicité, requêtes Cypher de validation.'],
-['Métriques & score de risque','S',2.5,1.5,'Degré, PageRank, dépendants transitifs ; score de risque pondéré.'],
-['Cascade, stratégies, Monte Carlo','S',3.5,2.5,'Contagion, 4 stratégies, 50 à 100 runs, courbes avec intervalle de confiance.'],
-['API FastAPI','C',2,3,'/graph/sample, /packages/{name}, /simulate, /results/comparison.'],
-['Frontend Sigma.js & animation','C',3,3.5,'Graphe interactif, animation de la propagation, panneau stratégie / budget.'],
-['Validation incidents historiques','T',5.5,1.5,'event-stream, left-pad, autres incidents npm : le classement pré-incident les retrouve-t-il ?'],
-['Rapport, slides, démo','T',6,2,'Rédaction en continu, relecture croisée, démo et vidéo de secours.']];
+const WK=['30 nov–6 déc','7–13 déc','14–20 déc','21–27 déc'];
+const T=[
+['Échantillon de développement','K',0,.4,'Préparé et profilé','BigQuery, nettoyage Polars, profilage et enrichissement PySpark.'],
+['Extraction complète & qualité','K',0,1,'À faire','Extraction par le client BigQuery, échantillon final connexe, versions, source Scorecard.'],
+['Import Neo4j & validation','S',0,.4,'Livré sur l’échantillon','Import par lots, contrainte d’unicité, requêtes de validation. À rejouer sur le jeu final.'],
+['Métriques du graphe','S',.2,.8,'À faire','Degré, PageRank, dépendants transitifs.'],
+['API & interface de base','C',0,2,'En cours','Contrat JSON, fiche paquet, dépendants, graphe, recherche, sous-graphe, simulation.'],
+['Score, stratégies, Monte Carlo','S',1,2,'À faire','Score de risque, 4 stratégies, recherche des poids, sensibilité sur p.'],
+['Machine Learning','K',1,2,'À faire','Avec Samah : classification, précision, rappel, F1, importance des variables.'],
+['Diffusion du correctif','S',2,1,'À faire','Médiane, 90e percentile, distribution des délais.'],
+['Validation historique','T',1,2,'À faire','Samah et Khadija : event-stream et left-pad, avec des données antérieures.'],
+['Comparaison, démo & vidéo','C',2,1,'À faire','Courbes avec IC à 95 %, démo de bout en bout, vidéo de secours.'],
+['Rapport & soutenance','T',3,1,'À faire','Rapport de 4 à 6 pages, diapositives, test sur machine vierge.']];
 let flt='all';
-function gantt(){let h='<div class="row"><div></div><div class="tr h">'+WK.map((w,i)=>`<div><b>S${i+1}</b>${w}${i%2?'<br><i>◆ J'+(i+1)/2+'</i>':''}</div>`).join('')+'</div></div>';
-T.forEach((t,i)=>{if(flt!=='all'&&t[1]!==flt)return;const[n,c]=P[t[1]];h+=`<div class="row"><div class="lb">${t[0]}</div><div class="tr"><button class="bar" data-i="${i}" style="left:${t[2]*12.5}%;width:calc(${t[3]*12.5}% - 3px);background:var(${c})">${n}</button></div></div>`});
-$('#gantt').innerHTML=h;$$('.bar').forEach(b=>b.onclick=()=>{const t=T[b.dataset.i];$('#rd').innerHTML=`<h3>${t[0]}</h3><div class="mut">${P[t[1]][0]} · ${WK[Math.floor(t[2])].split('–')[0]} → ${WK[Math.ceil(t[2]+t[3])-1].split('–').pop()}</div><p>${t[4]}</p>`})}
+function gantt(){let h='<div class="row"><div></div><div class="tr h">'+WK.map((w,i)=>`<div><b>S${i+1}</b>${w}</div>`).join('')+'</div></div>';
+T.forEach((t,i)=>{if(flt!=='all'&&t[1]!==flt)return;const[n,c]=P[t[1]];h+=`<div class="row"><div class="lb">${t[0]}<br><span class="mut">${t[4]}</span></div><div class="tr"><button class="bar" data-i="${i}" aria-label="${t[0]}, ${n}" style="left:${t[2]*25}%;width:calc(${t[3]*25}% - 3px);background:var(${c})">${n}</button></div></div>`});
+$('#gantt').innerHTML=h;$$('.bar').forEach(b=>b.onclick=()=>{const t=T[b.dataset.i];$('#rd').innerHTML=`<h2>${t[0]}</h2><div class="mut">${P[t[1]][0]} · ${t[4]}</div><p>${t[5]}</p>`})}
 $('#f').innerHTML=[['all','Tous'],...Object.entries(P).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===flt}">${l}</button>`).join('');
-$$('.chip').forEach(c=>c.onclick=()=>{flt=c.dataset.k;$$('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));gantt()});gantt();
-/* ARCHI */
-const A=[['1 · Sources','deps.dev · OSV · Scorecard','K','src/blastradius/ingestion/','Récupérer dépendances, vulnérabilités et scores. Sortie : fichiers bruts dans data/raw/.'],
-['2 · Préparation','Polars → Parquet','K','src/blastradius/processing/','Nettoyer et normaliser, produire packages, edges, vulnerabilities et scores en Parquet.'],
-['3 · Graphe','Neo4j + Cypher','S','src/blastradius/graph/','Importer les Parquet, calculer degré, PageRank, communautés, valider par requêtes Cypher.'],
-['4 · Simulation','igraph · NetworkX','S','src/blastradius/simulation/ et strategies/','Cascade de compromission, diffusion du correctif, 4 stratégies, Monte Carlo.'],
-['5 · Visualisation','FastAPI · Sigma.js','C','src/blastradius/api/ et frontend/','Exposer les simulations et animer la propagation dans le navigateur.']];
-$('#flow').innerHTML=A.map((a,i)=>`<button class="box" data-i="${i}" style="border-color:var(${P[a[2]][1]})"><b>${a[0]}</b><span>${a[1]}</span></button>`).join('<div class="arr">→</div>');
-function sa(i){const a=A[i];$$('.box').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));$('#ad').innerHTML=`<h3>${a[0]}</h3><p>${a[4]}</p><p class="mut">Technos : ${a[1]} · Responsable : <b>${P[a[2]][0]}</b> · Dossier : <code>${a[3]}</code></p>`}
-$$('.box').forEach(b=>b.onclick=()=>sa(b.dataset.i));sa(0);
-/* SIMULATION */
+$$('#f .chip').forEach(c=>c.onclick=()=>{flt=c.dataset.k;$$('#f .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));gantt()});gantt();
+/* ARCHITECTURE */
+const A=[
+['1 · Sources','deps.dev (BigQuery)','K','Échantillon actuel : dépendances npm et avis GHSA. Scorecard non collecté. Le remplacement d’OSV reste à valider avec l’encadrant.','ingestion/ · scripts/'],
+['2 · Préparation','Polars · PySpark · Parquet','K','Polars nettoie et convertit ; PySpark profile, joint, agrège et classe avec RANK().','src/blastradius/processing/'],
+['3 · Graphe','Neo4j · Cypher','S','A DEPENDS_ON B signifie que A dépend de B. Import réalisé sur l’échantillon ; métriques à faire.','src/blastradius/graph/'],
+['4 · Simulation','igraph · NetworkX','S','La compromission va d’une dépendance vers ses dépendants. Prototype sur graphe synthétique.','simulation/ · strategies/'],
+['5 · Machine Learning','MLlib ou scikit-learn','K','À venir, avec Samah. Le label doit être indépendant des variables explicatives.','à définir'],
+['6 · Restitution','FastAPI · Sigma.js','C','API et interface en cours.','api/ · frontend/']];
+$('#flow').innerHTML=A.map((a,i)=>`<button class="box" data-i="${i}" style="border-color:var(${P[a[2]][1]})"><b>${a[0]}</b><span>${a[1]}</span></button>`).join('');
+function sa(i){const a=A[i];$$('.box').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));$('#ad').innerHTML=`<h2>${a[0]}</h2><p>${a[3]}</p><p class="mut">Technos : ${a[1]} · Responsable : <b>${P[a[2]][0]}${i==4?' et Samah':''}</b> · Dossier : <code>${a[4]}</code></p>`}
+$$('.box').forEach(b=>b.onclick=()=>sa(+b.dataset.i));sa(0);
+/* GRAPHE JOUET : dep[x] = paquets qui dépendent de x */
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const N=240,r0=rng(7),dep=Array.from({length:N},()=>[]),pool=[0,1];dep[0].push(1);
+const N=1000,RUNS=100,r0=rng(7),dep=Array.from({length:N},()=>[]),pool=[0,1];dep[0].push(1);
 for(let i=2;i<N;i++){const t=new Set();while(t.size<2)t.add(pool[Math.floor(r0()*pool.length)]);t.forEach(x=>{dep[x].push(i);pool.push(x,i)})}
 const reach=dep.map((_,i)=>{const s=new Set([i]),q=[i];while(q.length){const u=q.pop();for(const v of dep[u])if(!s.has(v)){s.add(v);q.push(v)}}return s.size-1});
 const vul=Array.from({length:N},()=>r0()<.15),sco=Array.from({length:N},()=>r0()),mx=Math.max(...reach);
-const SC={cen:reach,pop:dep.map(d=>(d.length+1)*(.4+r0()*1.2)),ris:reach.map((x,i)=>.5*x/mx+.3*vul[i]+.2*(1-sco[i]))};
+const SC={ris:reach.map((x,i)=>.5*x/mx+.3*vul[i]+.2*(1-sco[i])),cen:dep.map(d=>d.length),pop:dep.map(d=>(d.length+1)*(.4+r0()*1.2))};
+/* centralité = degré entrant ; popularité = degré bruité (substitut de téléchargements) */
 const ORD={};for(const k in SC)ORD[k]=[...SC[k].keys()].sort((a,b)=>SC[k][b]-SC[k][a]);
 const V=[...vul.keys()].filter(i=>vul[i]);
-const pos=Array.from({length:N},(_,i)=>{const a=r0()*6.283,d=10+200*Math.pow(i/N,.55);return[320+d*Math.cos(a)*1.45,220+d*Math.sin(a)]});
-const NAMES={ris:'Risque pondéré',cen:'Centralité',pop:'Popularité',rnd:'Aléatoire'};
-function audit(s,k,r){if(s==='rnd'){const a=new Set();while(a.size<k)a.add(Math.floor(r()*N));return a}return new Set(ORD[s].slice(0,k))}
-function sim(aud,o,p,r){const st=new Uint8Array(N),steps=[];if(aud.has(o))return{n:0,steps};st[o]=1;let f=[o],n=1;steps.push([o]);
-while(f.length){const nx=[];for(const u of f)for(const v of dep[u])if(!st[v]&&!aud.has(v)&&r()<p){st[v]=1;nx.push(v);n++}if(nx.length)steps.push(nx);f=nx}return{n,steps}}
-const cv=$('#cv'),g=cv.getContext('2d');
-function draw(inf,aud,o){g.clearRect(0,0,640,440);g.strokeStyle='rgba(128,140,170,.25)';g.lineWidth=1;g.beginPath();
-dep.forEach((d,x)=>d.forEach(i=>{g.moveTo(pos[x][0],pos[x][1]);g.lineTo(pos[i][0],pos[i][1])}));g.stroke();
-for(let i=0;i<N;i++){const rd=3+Math.min(8,Math.sqrt(dep[i].length)*1.3);g.beginPath();g.arc(pos[i][0],pos[i][1],rd,0,6.283);
-g.fillStyle=aud.has(i)?'#10b981':inf.has(i)?'#ef4444':'#3b82f6';g.fill();
-if(i===o){g.lineWidth=2.5;g.strokeStyle='#f59e0b';g.stroke()}}}
-const st=$('#st'),bu=$('#bu'),pp=$('#pp');let timer;
-const K=()=>Math.round(N*bu.value/100),cur=()=>audit(st.value,K(),rng(3));
-function bars(){const p=+pp.value,runs=120,base=[],rs=rng(11);const og=Array.from({length:runs},()=>V[Math.floor(rs()*V.length)]);
-const m=a=>a.reduce((x,y)=>x+y,0)/a.length;const b0=m(og.map((o,i)=>sim(new Set(),o,p,rng(1000+i)).n))||1;
-$('#bars').innerHTML=Object.keys(NAMES).map(s=>{const v=m(og.map((o,i)=>sim(audit(s,K(),rng(50+i)),o,p,rng(1000+i)).n)),pr=Math.max(0,1-v/b0);
-return`<div class="b"><span${s===st.value?' style="font-weight:700"':''}>${NAMES[s]}</span><div><i style="width:${(pr*100).toFixed(1)}%"></i></div><span>${(pr*100).toFixed(0)} %</span></div>`}).join('')}
-function upd(){$('#bv').textContent=bu.value+' % ('+K()+' paquets)';$('#pv').textContent=pp.value;draw(new Set(),cur(),-1);bars()}
-[st,bu,pp].forEach(e=>e.oninput=()=>{clearTimeout(timer);upd()});
-$('#run').onclick=()=>{clearTimeout(timer);const aud=cur(),o=V[Math.floor(Math.random()*V.length)],res=sim(aud,o,+pp.value,rng(Date.now())),inf=new Set();let k=0;
-(function tick(){if(k<res.steps.length){res.steps[k].forEach(x=>inf.add(x));draw(inf,aud,o);$('#info').textContent=`t = ${k} · compromis : ${inf.size} / ${N} · audités : ${aud.size}`;k++;timer=setTimeout(tick,450)}
-else $('#info').textContent=`Fin : ${res.n} paquets compromis sur ${N} avec « ${NAMES[st.value]} » à ${bu.value} %.`})()};
-upd();
-/* ÉQUIPE & GIT */
-const G=[['K','Khadija','feature/ingestion · feature/processing',`src/blastradius/ingestion/    osv.py  depsdev.py  scorecard.py
-src/blastradius/processing/   clean.py  schema.py  to_parquet.py
-data/raw/  data/processed/    (non versionnés)
-notebooks/01_exploration_donnees/
-tests/ingestion/  tests/processing/
-scripts/download_osv.sh`,'mkdir -p src/blastradius/ingestion src/blastradius/processing data/raw data/processed notebooks/01_exploration_donnees tests/ingestion tests/processing scripts\ntouch src/blastradius/ingestion/__init__.py src/blastradius/processing/__init__.py data/raw/.gitkeep data/processed/.gitkeep'],
-['S','Samah','feature/graph · feature/simulation',`src/blastradius/__init__.py   (en premier, sur develop)
-src/blastradius/graph/        loader.py  metrics.py  queries.cypher
-src/blastradius/strategies/   centrality.py  popularity.py  risk.py  random_pick.py
-src/blastradius/simulation/   cascade.py  patch.py  montecarlo.py
-notebooks/02_graphe_metriques/  notebooks/03_simulations/
-tests/graph/  tests/strategies/  tests/simulation/
-results/                      (JSON des simulations)`,'mkdir -p src/blastradius/graph src/blastradius/strategies src/blastradius/simulation notebooks/02_graphe_metriques notebooks/03_simulations tests/graph tests/strategies tests/simulation results\ntouch src/blastradius/__init__.py src/blastradius/graph/__init__.py src/blastradius/strategies/__init__.py src/blastradius/simulation/__init__.py results/.gitkeep'],
-['C','Chaymae','feature/api · feature/frontend',`src/blastradius/api/         main.py  schemas.py  routes/
-frontend/                    src/  public/  package.json
-tests/api/
-docs/demo/                   (captures, vidéo de secours)`,'mkdir -p src/blastradius/api/routes frontend/src frontend/public tests/api docs/demo\ntouch src/blastradius/api/__init__.py src/blastradius/api/routes/__init__.py docs/demo/.gitkeep']];
-$('#team').innerHTML=G.map((x,i)=>`<div class="card" style="border-top:4px solid var(${P[x[0]][1]})"><h3>${x[1]}</h3><div class="mut">Branches : ${x[2]}</div><pre>${x[3]}</pre><button class="chip" data-i="${i}">Copier les commandes (Git Bash, Linux, macOS)</button></div>`).join('');
-$$('#team .chip').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(G[b.dataset.i][4]);b.textContent='Copié ✓'}catch(e){b.textContent='Copie impossible : sélectionnez le texte à la main'}});
+const NAMES={ris:'Risque pondéré',cen:'Centralité (degré)',pop:'Popularité (simulée)',rnd:'Aléatoire'};
+const COL={ris:'#8b5cf6',cen:'#0ea5e9',pop:'#f59e0b',rnd:'#db2777'};
+const BUD=[0.1,1,3,5];let budget=3;
+const K=b=>Math.round(N*b/100);
+function audit(s,k,seed){if(s!=='rnd')return new Set(ORD[s].slice(0,k));const r=rng(seed),a=new Set();while(a.size<k)a.add(Math.floor(r()*N));return a}
+/* tirage déterministe par (répétition, arête) : mêmes aléas pour chaque stratégie */
+function coin(run,u,v){let h=Math.imul(run+1,374761393)^Math.imul(u+1,668265263)^Math.imul(v+1,1274126177);h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);return((h^h>>>16)>>>0)/4294967296}
+function sim(aud,o,p,run){const st=new Uint8Array(N),steps=[];if(aud.has(o))return{n:0,steps};st[o]=1;let f=[o],n=1;steps.push([o]);
+while(f.length){const nx=[];for(const u of f)for(const v of dep[u])if(!st[v]&&!aud.has(v)&&coin(run,u,v)<p){st[v]=1;nx.push(v);n++}if(nx.length)steps.push(nx);f=nx}return{n,steps}}
+const ro=rng(11),ORIG=Array.from({length:RUNS},()=>V[Math.floor(ro()*V.length)]);
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function protect(s,b,p,base){const y=ORIG.map((o,i)=>sim(audit(s,K(b),50+i),o,p,i).n),mb=mean(base),R=mean(y)/mb;
+const res=y.map((v,i)=>v-R*base[i]),mr=mean(res),sd=Math.sqrt(res.reduce((a,v)=>a+(v-mr)**2,0)/(RUNS-1)),h=1.96*sd/(mb*Math.sqrt(RUNS));
+return{v:1-R,lo:Math.max(0,1-R-h),hi:Math.min(1,1-R+h)}}
+const baseline=p=>ORIG.map((o,i)=>sim(new Set(),o,p,i).n);
+const reachT=(steps,n,f)=>{let c=0;for(let t=0;t<steps.length;t++){c+=steps[t].length;if(c>=f*n)return t}return 0};
+/* disposition */
+const pos=Array.from({length:N},(_,i)=>{const a=r0()*6.283,d=12+275*Math.pow(i/N,.55);return[480+d*Math.cos(a)*1.6,300+d*Math.sin(a)]});
+const cv=$('#cv'),g=cv.getContext('2d'),rad=i=>2.5+Math.min(10,Math.sqrt(dep[i].length));
+function draw(inf,aud,o){g.clearRect(0,0,960,600);g.strokeStyle='rgba(128,140,170,.16)';g.lineWidth=1;g.beginPath();
+dep.forEach((d,x)=>d.forEach(i=>{g.moveTo(...pos[x]);g.lineTo(...pos[i])}));g.stroke();
+const dot=i=>{g.beginPath();g.arc(...pos[i],rad(i),0,6.283);g.fillStyle=aud.has(i)?'#10b981':inf.has(i)?'#ef4444':'#3b82f6';g.fill()};
+for(let i=0;i<N;i++)dot(i);aud.forEach(dot);
+if(o>=0){g.beginPath();g.arc(...pos[o],rad(o)+4,0,6.283);g.lineWidth=4;g.strokeStyle='#f59e0b';g.stroke()}}
+const st=$('#st'),pp=$('#pp');let timer,runNo=0;
+st.innerHTML=Object.entries(NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#bu').innerHTML=BUD.map(b=>`<button class="chip" data-b="${b}" aria-pressed="${b===budget}">${fr(b)} %</button>`).join('');
+const cur=()=>audit(st.value,K(budget),3);
+function bars(){const p=+pp.value,base=baseline(p);
+$('#bars').innerHTML=Object.keys(NAMES).map(s=>{const r=protect(s,budget,p,base),pc=x=>(x*100).toFixed(1);
+return`<div class="b"><span${s===st.value?' style="font-weight:700"':''}>${NAMES[s]}</span><div><i style="width:${pc(Math.max(0,r.v))}%;background:${COL[s]}"></i><em style="left:${pc(r.lo)}%;width:${pc(r.hi-r.lo)}%"></em></div><span title="IC 95 % : ${pc(r.lo)} à ${pc(r.hi)} %">${(r.v*100).toFixed(0)} % <small class="mut">[${(r.lo*100).toFixed(0)}–${(r.hi*100).toFixed(0)}]</small></span></div>`}).join('');
+const speed=s=>{const runs=ORIG.map((o,i)=>sim(s?audit(s,K(budget),50+i):new Set(),o,p,i)).filter(r=>r.n>1);return runs.length?[.5,.9].map(f=>mean(runs.map(r=>reachT(r.steps,r.n,f))).toFixed(1).replace('.',',')):['–','–']};
+const a=speed(null),b=speed(st.value);
+$('#speed').textContent=`Vitesse moyenne (pas pour atteindre 50 % / 90 % de la contamination finale, cascades de plus d’un paquet) : sans audit ${a[0]} / ${a[1]} ; ${NAMES[st.value]} ${b[0]} / ${b[1]}.`}
+function curve(){const p=+pp.value,base=baseline(p),X=[0,...BUD],x=i=>60+i*150,y=v=>260-v*240;
+const data=Object.fromEntries(Object.keys(NAMES).map(s=>[s,X.map(b=>protect(s,b,p,base))]));
+let h='';for(let v=0;v<=1;v+=.25)h+=`<line x1="60" x2="660" y1="${y(v)}" y2="${y(v)}" stroke="var(--bd)"/><text x="50" y="${y(v)+4}" text-anchor="end">${v*100} %</text>`;
+X.forEach((b,i)=>h+=`<text x="${x(i)}" y="282" text-anchor="middle">${fr(b)} %</text>`);
+Object.keys(NAMES).forEach((s,j)=>{h+=`<polyline fill="none" stroke="${COL[s]}" stroke-width="2.5" stroke-dasharray="${['','8 4','3 3','10 3 2 3'][j]}" points="${data[s].map((r,i)=>x(i)+','+y(Math.max(0,r.v))).join(' ')}"/>`;
+data[s].forEach((r,i)=>h+=`<line x1="${x(i)+j*3-4}" x2="${x(i)+j*3-4}" y1="${y(r.lo)}" y2="${y(r.hi)}" stroke="${COL[s]}"/><circle cx="${x(i)}" cy="${y(Math.max(0,r.v))}" r="3.5" fill="${COL[s]}"/>`)});
+$('#curve').innerHTML=h;$('#cl').innerHTML=Object.keys(NAMES).map(s=>`<span style="--col:${COL[s]}">${NAMES[s]}</span>`).join('');
+$('#ct').innerHTML='<tr><th>Stratégie / budget</th>'+BUD.map(b=>`<th>${fr(b)} % (${K(b)})</th>`).join('')+'</tr>'+Object.keys(NAMES).map(s=>`<tr><td>${NAMES[s]}</td>${data[s].slice(1).map(r=>`<td>${(r.v*100).toFixed(1).replace('.',',')} %</td>`).join('')}</tr>`).join('')}
+function upd(){clearTimeout(timer);$('#bv').textContent=`${fr(budget)} % (${K(budget)} paquet${K(budget)>1?'s':''})`;$('#pv').textContent=fr(+pp.value);draw(new Set(),cur(),-1);bars();$('#info').textContent='Lancez une propagation ou cliquez sur un paquet pour le choisir comme origine.'}
+function play(o){clearTimeout(timer);const aud=cur(),res=sim(aud,o,+pp.value,1000+runNo++),inf=new Set();
+if(aud.has(o)){draw(inf,aud,o);$('#info').textContent='Ce paquet est audité : aucune propagation.';return}
+let k=0;(function tick(){res.steps[k].forEach(x=>inf.add(x));draw(inf,aud,o);const end=k===res.steps.length-1;
+$('#info').textContent=`${end?'Fin':'t = '+k} · compromis : ${fr(inf.size)} / ${fr(N)} · audités : ${aud.size}`;k++;if(!end)timer=setTimeout(tick,450)})()}
+$$('#bu .chip').forEach(c=>c.onclick=()=>{budget=+c.dataset.b;$$('#bu .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));upd()});
+st.onchange=upd;pp.oninput=()=>{upd();curve()};
+$('#run').onclick=()=>play(V[Math.floor(Math.random()*V.length)]);
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*960/r.width,Y=(e.clientY-r.top)*600/r.height;let best=0,bd=1e9;pos.forEach((q,i)=>{const d=(q[0]-X)**2+(q[1]-Y)**2;if(d<bd){bd=d;best=i}});if(bd<400)play(best)};
+upd();curve();
+/* CORRECTIF */
+function patch(q){const src=dep.reduce((m,d,i)=>d.length>dep[m].length?i:m,0),delay=new Array(N).fill(-1),r=rng(21);delay[src]=0;let frontier=new Set(dep[src]),t=0;
+while(frontier.size&&t<2000){t++;const got=[];for(const v of frontier)if(delay[v]<0&&r()<q)got.push(v);for(const v of got){delay[v]=t;frontier.delete(v)}for(const v of got)for(const w of dep[v])if(delay[w]<0)frontier.add(w)}
+return delay.filter(d=>d>0).sort((a,b)=>a-b)}
+function drawPatch(){const q=+$('#qq').value,d=patch(q),at=f=>d[Math.ceil(f*d.length)-1];$('#qv').textContent=fr(q);
+$('#pk').innerHTML=[[fr(d.length),'paquets atteints sur '+fr(N-1)+' (hors source)'],[at(.5),'délai médian (pas)'],[at(.9),'90e percentile (pas)'],[d[d.length-1],'délai maximal (pas)']].map(([v,l])=>`<div class="card"><strong>${v}</strong><span class="mut">${l}</span></div>`).join('');
+const max=d[d.length-1],w=Math.max(1,Math.ceil(max/30)),bins=new Array(Math.ceil(max/w)).fill(0);d.forEach(v=>bins[Math.floor((v-1)/w)]++);const top=Math.max(...bins),bw=620/bins.length;
+$('#hist').innerHTML=`<text x="50" y="18" text-anchor="end">${top}</text><text x="50" y="204" text-anchor="end">0</text><line x1="60" x2="680" y1="200" y2="200" stroke="var(--bd)"/>`+bins.map((n,i)=>`<rect x="${60+i*bw+1}" y="${200-n/top*186}" width="${bw-2}" height="${n/top*186}" fill="var(--s)"><title>${i*w+1}${w>1?' à '+(i+1)*w:''} pas : ${n} paquets</title></rect>`+(i%Math.ceil(bins.length/10)===0?`<text x="${60+i*bw+bw/2}" y="220" text-anchor="middle">${i*w+1}</text>`:'')).join('')}
+$('#qq').oninput=drawPatch;drawPatch();
+/* ÉQUIPE */
+$('#team').innerHTML=[
+['K','Khadija El Basri','Données et ingestion','Chaymae','Extraction complète, qualité des données, Scorecard, ML avec Samah.'],
+['S','Samah Boudallaa','Graphe, algorithmes et simulation','Khadija','Métriques, score, stratégies, Monte Carlo, correctif.'],
+['C','Chaymae El Bahloul','Visualisation et API','Samah','API FastAPI, interface, démo et vidéo de secours.']].map(m=>`<div class="card" style="border-top:4px solid var(${P[m[0]][1]})"><h2>${m[1]}</h2><div class="mut">${m[2]} · relit le code de ${m[3]}</div><p><b>Prochaines tâches :</b> ${m[4]}</p></div>`).join('');
 </script></body></html>
